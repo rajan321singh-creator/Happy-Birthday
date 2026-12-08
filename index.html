@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Our Story, Written in the Stars — Happy Birthday, My Love</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -29,20 +29,32 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            background: #060814;
+        }
+
         body {
             margin: 0;
-            padding: 0;
-            min-height: 100dvh;
+            padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+            min-height: 100svh;
             background: radial-gradient(ellipse at bottom, #1b2749 0%, #0b0f24 65%, #060814 100%);
             font-family: 'Cormorant Garamond', Georgia, serif;
             color: var(--ink-color);
             overflow-x: hidden;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        button {
             user-select: none;
+            -webkit-user-select: none;
         }
 
         .font-script {
@@ -85,10 +97,10 @@
             z-index: 10;
             width: 92vw;
             max-width: 500px;
-            height: 70dvh;
-            min-height: 490px;
-            max-height: 670px;
+            height: min(72svh, 660px);
+            min-height: 470px;
             perspective: 2200px;
+            -webkit-perspective: 2200px;
             margin: auto;
             display: flex;
             align-items: center;
@@ -98,21 +110,25 @@
         @media (min-width: 768px) {
             .book-stage {
                 max-width: 560px;
-                height: 74dvh;
-                max-height: 720px;
+                height: min(74svh, 720px);
             }
         }
 
-        /* Book Wrapper */
+        /* Book Wrapper — flat at rest so iOS Safari allows native scrolling inside pages */
         .book {
             position: relative;
             width: 100%;
             height: 100%;
-            transform-style: preserve-3d;
+            transform-style: flat;
             box-shadow: 
-                0 25px 50px -12px rgba(0, 0, 0, 0.75),
-                0 0 35px rgba(212, 175, 55, 0.15);
+                0 20px 42px -12px rgba(0, 0, 0, 0.72),
+                0 0 28px rgba(212, 175, 55, 0.14);
             border-radius: 6px 18px 18px 6px;
+        }
+
+        .book.is-flipping {
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
         }
 
         /* Realistic Spine Effect on Left Edge */
@@ -159,14 +175,32 @@
             width: 100%;
             height: 100%;
             transform-origin: left center;
-            transform-style: preserve-3d;
-            transition: transform 1.05s cubic-bezier(0.645, 0.045, 0.355, 1);
+            -webkit-transform-origin: left center;
+            transform-style: flat;
+            transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.25, 1);
             border-radius: 6px 18px 18px 6px;
+            pointer-events: none;
+        }
+
+        .sheet.active-page {
+            pointer-events: auto;
             cursor: pointer;
+        }
+
+        .sheet.is-animating {
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            will-change: transform;
         }
 
         .sheet.flipped {
             transform: rotateY(-178deg);
+            pointer-events: none;
+        }
+
+        /* Hide fully flipped sheets after transition to eliminate iOS z-fighting & overdraw */
+        .sheet.settled-flipped {
+            visibility: hidden;
             pointer-events: none;
         }
 
@@ -192,7 +226,7 @@
                 var(--parchment-bg);
             box-shadow: inset 12px 0 24px rgba(82, 58, 32, 0.14), inset -2px 0 6px rgba(82, 58, 32, 0.08);
             border: 1px solid #dfd0b4;
-            padding: 1.25rem 1.35rem 1.1rem 1.75rem;
+            padding: 1.15rem 1.2rem 1rem 1.65rem;
         }
 
         @media (min-width: 640px) {
@@ -218,7 +252,7 @@
             inset: 0;
             background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.28) 100%);
             opacity: 0;
-            transition: opacity 0.6s ease;
+            transition: opacity 0.55s ease;
             pointer-events: none;
             z-index: 30;
         }
@@ -235,7 +269,7 @@
             box-shadow: 
                 inset 14px 0 25px rgba(0,0,0,0.6),
                 inset 0 0 35px rgba(212, 175, 55, 0.18);
-            padding: 1.5rem;
+            padding: 1.35rem;
             color: var(--gold-light);
         }
 
@@ -248,9 +282,12 @@
             width: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             align-items: center;
-            padding: 1.25rem 1rem;
+            padding: 1.15rem 1rem;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
         }
 
         .gold-frame::after {
@@ -262,7 +299,7 @@
             pointer-events: none;
         }
 
-        /* Parchment Inner Gold Border */
+        /* Parchment Inner Gold Border — Smooth Native iOS Scroll Container */
         .parchment-frame {
             border: 1px solid rgba(180, 138, 62, 0.45);
             border-radius: 10px;
@@ -270,10 +307,13 @@
             width: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            padding: 0.95rem 0.9rem;
+            gap: 0.45rem;
+            padding: 0.9rem 0.85rem;
             position: relative;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
             scrollbar-width: thin;
             scrollbar-color: rgba(180, 138, 62, 0.4) transparent;
         }
@@ -302,7 +342,7 @@
             font-weight: 700;
             letter-spacing: 0.05em;
             box-shadow: 0 4px 18px rgba(212, 175, 55, 0.4);
-            transition: all 0.3s ease;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
             position: relative;
             overflow: hidden;
         }
@@ -347,11 +387,19 @@
             animation: dashPlane 3.5s ease-in-out infinite alternate;
         }
 
+        /* Pause SVG animations on hidden/inactive sheets to save mobile GPU */
+        .sheet:not(.active-page) .anim-float,
+        .sheet:not(.active-page) .anim-pulse-star,
+        .sheet:not(.active-page) .anim-heart,
+        .sheet:not(.active-page) .flight-arc {
+            animation-play-state: paused;
+        }
+
         /* Staggered Verse Reveal when Page Becomes Active */
         .verse-line {
             opacity: 0;
             transform: translateY(8px);
-            transition: opacity 0.7s ease, transform 0.7s ease;
+            transition: opacity 0.6s ease, transform 0.6s ease;
         }
 
         .sheet.active-page .verse-line {
@@ -359,29 +407,14 @@
             transform: translateY(0);
         }
 
-        .sheet.active-page .verse-line:nth-child(1) { transition-delay: 0.15s; }
-        .sheet.active-page .verse-line:nth-child(2) { transition-delay: 0.3s; }
-        .sheet.active-page .verse-line:nth-child(3) { transition-delay: 0.45s; }
-        .sheet.active-page .verse-line:nth-child(4) { transition-delay: 0.6s; }
-        .sheet.active-page .verse-line:nth-child(5) { transition-delay: 0.75s; }
-
-        /* Page Corner Curl Hint */
-        .corner-hint {
-            position: absolute;
-            bottom: 8px;
-            right: 12px;
-            font-size: 0.72rem;
-            color: #8c6d3f;
-            opacity: 0.75;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            pointer-events: none;
-            animation: floatSlow 2.5s ease-in-out infinite;
-        }
+        .sheet.active-page .verse-line:nth-child(1) { transition-delay: 0.12s; }
+        .sheet.active-page .verse-line:nth-child(2) { transition-delay: 0.24s; }
+        .sheet.active-page .verse-line:nth-child(3) { transition-delay: 0.36s; }
+        .sheet.active-page .verse-line:nth-child(4) { transition-delay: 0.48s; }
+        .sheet.active-page .verse-line:nth-child(5) { transition-delay: 0.6s; }
     </style>
 </head>
-<body class="px-3 py-3 sm:py-5">
+<body>
 
     <!-- Ambient Night Sky & Floating Petals Canvas -->
     <canvas id="ambient-canvas"></canvas>
@@ -395,7 +428,7 @@
             <span class="text-amber-100/80 text-xs sm:text-sm tracking-widest uppercase font-display">For My Forever Love</span>
         </div>
 
-        <button id="music-toggle" type="button" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/75 border border-amber-400/40 text-amber-200 text-xs sm:text-sm hover:border-amber-300 hover:bg-slate-800/90 transition shadow-lg backdrop-blur-sm">
+        <button id="music-toggle" type="button" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-200 text-xs sm:text-sm hover:border-amber-300 hover:bg-slate-800 transition shadow-lg">
             <span id="music-icon">🎵</span>
             <span id="music-label">Play Soft Melody</span>
         </button>
@@ -414,7 +447,7 @@
                 <div class="page-face book-cover">
                     <div class="gold-frame text-center">
                         <!-- Top Ornamental Stars -->
-                        <div class="flex flex-col items-center gap-1 mt-1">
+                        <div class="flex flex-col items-center gap-1 mt-1 shrink-0">
                             <div class="text-amber-300/80 text-xs tracking-[0.35em] uppercase">A Love Written Across Skies</div>
                             <div class="flex items-center gap-3 text-amber-400/70 text-sm">
                                 <span>✧</span><span>✦</span><span>✧</span>
@@ -422,9 +455,9 @@
                         </div>
 
                         <!-- Center Emblem & Title -->
-                        <div class="my-auto flex flex-col items-center px-2">
+                        <div class="my-auto py-3 flex flex-col items-center px-2">
                             <!-- Custom Golden Star & Crescent Crest SVG -->
-                            <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-3 anim-float" viewBox="0 0 120 120" fill="none">
+                            <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-3 anim-float shrink-0" viewBox="0 0 120 120" fill="none">
                                 <circle cx="60" cy="60" r="50" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
                                 <circle cx="60" cy="60" r="42" stroke="url(#goldGrad)" stroke-width="1.5"/>
                                 <!-- Glowing North Star -->
@@ -453,7 +486,7 @@
                         </div>
 
                         <!-- Open Book CTA -->
-                        <div class="mb-1 flex flex-col items-center gap-2">
+                        <div class="mb-1 flex flex-col items-center gap-2 shrink-0">
                             <button type="button" id="open-book-btn" class="btn-gold px-6 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-widest flex items-center gap-2">
                                 <span>Open Our Book</span>
                                 <span>→</span>
@@ -475,813 +508,15 @@
                 <div class="page-face parchment-page">
                     <div class="parchment-frame">
                         <!-- Chapter Header -->
-                        <div class="text-center">
+                        <div class="text-center shrink-0">
                             <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter I</span>
                             <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Across the Miles</h2>
                             <p class="text-xs italic text-amber-900/75">From India to Jordan</p>
                         </div>
 
                         <!-- Custom SVG Illustration: India to Jordan Shooting Star Flight -->
-                        <div class="my-2 flex justify-center">
+                        <div class="my-1 flex justify-center shrink-0">
                             <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
-                                <!-- Night Sky Card Backdrop -->
                                 <rect x="10" y="6" width="280" height="98" rx="12" fill="#141b38"/>
-                                <!-- Subtle Stars -->
                                 <circle cx="45" cy="24" r="1.3" fill="#f3e5ab" opacity="0.8"/>
-                                <circle cx="110" cy="18" r="1.5" fill="#f3e5ab" opacity="0.9"/>
-                                <circle cx="185" cy="22" r="1.2" fill="#f3e5ab" opacity="0.7"/>
-                                <circle cx="255" cy="28" r="1.6" fill="#f3e5ab" opacity="0.95"/>
-                                <circle cx="150" cy="42" r="1" fill="#f3e5ab" opacity="0.6"/>
-                                <!-- Horizon Silhouettes (Left: India Arch, Right: Jordan Desert Hills) -->
-                                <path d="M10 88 Q45 78 85 88 L85 104 L10 104 Z" fill="#1f2a52"/>
-                                <path d="M210 88 Q250 74 290 86 L290 104 L210 104 Z" fill="#1f2a52"/>
-                                <!-- Glowing Golden Trajectory -->
-                                <path d="M52 78 Q150 12 248 75" stroke="#d4af37" stroke-width="2" stroke-linecap="round" class="flight-arc"/>
-                                <!-- Origin & Destination Pins -->
-                                <circle cx="52" cy="78" r="4" fill="#f3e5ab"/>
-                                <text x="52" y="96" fill="#f3e5ab" font-size="9" text-anchor="middle" font-family="serif" letter-spacing="1">INDIA</text>
-                                <circle cx="248" cy="75" r="4.5" fill="#ffd700" class="anim-pulse-star"/>
-                                <text x="248" y="96" fill="#ffd700" font-size="9" text-anchor="middle" font-family="serif" letter-spacing="1">JORDAN</text>
-                                <!-- Star above Jordan -->
-                                <path d="M248 48 L250 55 L257 57 L250 59 L248 66 L246 59 L239 57 L246 55 Z" fill="#fcf6ba" class="anim-pulse-star"/>
-                            </svg>
-                        </div>
-
-                        <!-- Poetic Stanza -->
-                        <div class="space-y-2.5 text-center text-[15px] sm:text-[17px] leading-relaxed text-stone-800 px-1 my-auto">
-                            <p class="verse-line">
-                                I left the familiar warmth of India behind,<br>
-                                With dreams of honest work upon my mind.
-                            </p>
-                            <p class="verse-line">
-                                Across the clouds to Jordan’s golden sand,<br>
-                                A quiet traveler in a foreign land.
-                            </p>
-                            <p class="verse-line italic font-medium text-amber-950">
-                                Little did I know that destiny had planned,<br>
-                                My whole world waiting where you stand.
-                            </p>
-                        </div>
-
-                        <!-- Footer -->
-                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1 border-t border-amber-800/15">
-                            <span>Page 1 of 5</span>
-                            <span class="italic">Turn page →</span>
-                        </div>
-                    </div>
-                    <div class="page-shadow"></div>
-                </div>
-                <div class="page-face page-back">
-                    <div class="text-amber-900/25 font-script text-3xl">Chapter II</div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- SHEET 2: CHAPTER II — STAR AT RECEPTION    -->
-            <!-- ========================================== -->
-            <section class="sheet" data-index="2" style="z-index: 4;">
-                <div class="page-face parchment-page">
-                    <div class="parchment-frame">
-                        <!-- Chapter Header -->
-                        <div class="text-center">
-                            <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter II</span>
-                            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">The Star at Reception</h2>
-                            <p class="text-xs italic text-amber-900/75">The First Glance That Changed Everything</p>
-                        </div>
-
-                        <!-- Custom SVG Illustration: Radiant Star & Tailored Blazer Silhouette -->
-                        <div class="my-2 flex justify-center">
-                            <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
-                                <rect x="10" y="6" width="280" height="98" rx="12" fill="#121833"/>
-                                <!-- Constellation Lines -->
-                                <path d="M55 30 L95 45 L125 24 M175 24 L205 45 L245 30" stroke="#d4af37" stroke-width="0.8" opacity="0.45"/>
-                                <circle cx="55" cy="30" r="2" fill="#f3e5ab"/>
-                                <circle cx="95" cy="45" r="1.5" fill="#f3e5ab"/>
-                                <circle cx="205" cy="45" r="1.5" fill="#f3e5ab"/>
-                                <circle cx="245" cy="30" r="2" fill="#f3e5ab"/>
-                                <!-- Central Radiant Aura -->
-                                <circle cx="150" cy="55" r="34" fill="url(#starAura)" opacity="0.4"/>
-                                <!-- Elegant Blazer Lapel Collar Emblem -->
-                                <path d="M126 95 L136 56 L150 74 L164 56 L174 95" stroke="#f3e5ab" stroke-width="2" fill="rgba(212,175,55,0.12)" stroke-linejoin="round"/>
-                                <path d="M136 56 L144 68 L150 62 L156 68 L164 56" stroke="#d4af37" stroke-width="1.5"/>
-                                <!-- Shining Star Above Heart -->
-                                <path d="M150 16 L154 34 L172 38 L154 42 L150 60 L146 42 L128 38 L146 34 Z" fill="#fcf6ba" class="anim-pulse-star"/>
-                                <defs>
-                                    <radialGradient id="starAura" cx="0.5" cy="0.5" r="0.5">
-                                        <stop offset="0%" stop-color="#ffd700"/>
-                                        <stop offset="100%" stop-color="#121833" stop-opacity="0"/>
-                                    </radialGradient>
-                                </defs>
-                            </svg>
-                        </div>
-
-                        <!-- Poetic Stanza -->
-                        <div class="space-y-2.5 text-center text-[15px] sm:text-[17px] leading-relaxed text-stone-800 px-1 my-auto">
-                            <p class="verse-line">
-                                And there you were, right at reception’s door,<br>
-                                A sight my eyes had never known before.
-                            </p>
-                            <p class="verse-line">
-                                Dressed in your blazer, poised and shining bright,<br>
-                                In striking contrast to the world in sight—
-                            </p>
-                            <p class="verse-line italic font-medium text-amber-950">
-                                Just like a solitary, radiant star,<br>
-                                That lit the midnight sky from near and far.
-                            </p>
-                        </div>
-
-                        <!-- Footer -->
-                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1 border-t border-amber-800/15">
-                            <span>Page 2 of 5</span>
-                            <span class="italic">Turn page →</span>
-                        </div>
-                    </div>
-                    <div class="page-shadow"></div>
-                </div>
-                <div class="page-face page-back">
-                    <div class="text-amber-900/25 font-script text-3xl">Chapter III</div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- SHEET 3: CHAPTER III — LAUGHTER & SPARKS   -->
-            <!-- ========================================== -->
-            <section class="sheet" data-index="3" style="z-index: 3;">
-                <div class="page-face parchment-page">
-                    <div class="parchment-frame">
-                        <!-- Chapter Header -->
-                        <div class="text-center">
-                            <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter III</span>
-                            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Laughter, Jokes &amp; Sparks</h2>
-                            <p class="text-xs italic text-amber-900/75">Falling in Love Before We Knew</p>
-                        </div>
-
-                        <!-- Custom SVG Illustration: Two Intertwined Hearts & Golden Sparks -->
-                        <div class="my-2 flex justify-center">
-                            <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
-                                <rect x="10" y="6" width="280" height="98" rx="12" fill="#181e3d"/>
-                                <!-- Intertwined Golden Rings / Hearts -->
-                                <path d="M135 45 C135 33, 117 33, 117 45 C117 58, 135 68, 135 74 C135 68, 153 58, 153 45 C153 33, 135 33, 135 45 Z" stroke="#f3e5ab" stroke-width="2" fill="rgba(243,229,171,0.12)" class="anim-float"/>
-                                <path d="M165 49 C165 37, 147 37, 147 49 C147 62, 165 72, 165 78 C165 72, 183 62, 183 49 C183 37, 165 37, 165 49 Z" stroke="#d4af37" stroke-width="2" fill="rgba(212,175,55,0.18)" class="anim-float"/>
-                                <!-- Playful Sparks -->
-                                <circle cx="95" cy="40" r="2" fill="#ffd700" class="anim-pulse-star"/>
-                                <circle cx="205" cy="42" r="2" fill="#ffd700" class="anim-pulse-star"/>
-                                <path d="M150 18 L152 24 L158 26 L152 28 L150 34 L148 28 L142 26 L148 24 Z" fill="#fcf6ba"/>
-                                <path d="M105 72 L106.5 76 L110.5 77.5 L106.5 79 L105 83 L103.5 79 L99.5 77.5 L103.5 76 Z" fill="#f3e5ab"/>
-                                <path d="M195 70 L196.5 74 L200.5 75.5 L196.5 77 L195 81 L193.5 77 L189.5 75.5 L193.5 74 Z" fill="#f3e5ab"/>
-                            </svg>
-                        </div>
-
-                        <!-- Poetic Stanza -->
-                        <div class="space-y-2.5 text-center text-[15px] sm:text-[17px] leading-relaxed text-stone-800 px-1 my-auto">
-                            <p class="verse-line">
-                                We talked for hours, traded jokes and smiled,<br>
-                                With playful arguments and banter wild.
-                            </p>
-                            <p class="verse-line">
-                                Through teasing words and laughter pure and free,<br>
-                                Two separate worlds became a “you and me.”
-                            </p>
-                            <p class="verse-line italic font-medium text-amber-950">
-                                Before our minds could ever pause or trace,<br>
-                                Our hearts had found their permanent embrace.
-                            </p>
-                        </div>
-
-                        <!-- Footer -->
-                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1 border-t border-amber-800/15">
-                            <span>Page 3 of 5</span>
-                            <span class="italic">Turn page →</span>
-                        </div>
-                    </div>
-                    <div class="page-shadow"></div>
-                </div>
-                <div class="page-face page-back">
-                    <div class="text-amber-900/25 font-script text-3xl">Chapter IV</div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- SHEET 4: CHAPTER IV — STORMS & MORNINGS    -->
-            <!-- ========================================== -->
-            <section class="sheet" data-index="4" style="z-index: 2;">
-                <div class="page-face parchment-page">
-                    <div class="parchment-frame">
-                        <!-- Chapter Header -->
-                        <div class="text-center">
-                            <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter IV</span>
-                            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Through Storms &amp; Quiet Mornings</h2>
-                            <p class="text-xs italic text-amber-900/75">An Unbreakable Forever Bond</p>
-                        </div>
-
-                        <!-- Custom SVG Illustration: Infinity Knot & Warm Sunrise Home -->
-                        <div class="my-2 flex justify-center">
-                            <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
-                                <rect x="10" y="6" width="280" height="98" rx="12" fill="#161d3b"/>
-                                <!-- Warm Dawn Horizon Glow -->
-                                <ellipse cx="150" cy="84" rx="85" ry="20" fill="rgba(243, 200, 105, 0.22)"/>
-                                <!-- Golden Infinity Loop -->
-                                <path d="M150 54 C132 34, 102 34, 102 54 C102 74, 132 74, 150 54 C168 34, 198 34, 198 54 C198 74, 168 74, 150 54 Z" stroke="url(#infGrad)" stroke-width="3.2" stroke-linecap="round"/>
-                                <!-- Small Heart in Center -->
-                                <path d="M150 48 C150 43, 143 43, 143 48 C143 53, 150 57, 150 60 C150 57, 157 53, 157 48 C157 43, 150 43, 150 48 Z" fill="#fcf6ba" class="anim-heart"/>
-                                <defs>
-                                    <linearGradient id="infGrad" x1="100" y1="35" x2="200" y2="75" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0%" stop-color="#bf953f"/>
-                                        <stop offset="50%" stop-color="#fcf6ba"/>
-                                        <stop offset="100%" stop-color="#d4af37"/>
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                        </div>
-
-                        <!-- Poetic Stanza -->
-                        <div class="space-y-2 text-center text-[14.5px] sm:text-[16.5px] leading-relaxed text-stone-800 px-1 my-auto">
-                            <p class="verse-line">
-                                From warm shared showers where our laughter flows,<br>
-                                To stubborn fights when heavy tension grows—
-                            </p>
-                            <p class="verse-line">
-                                No matter how the storms may test our grace,<br>
-                                My mind and heart still hold your cherished face.
-                            </p>
-                            <p class="verse-line italic font-medium text-amber-950">
-                                Each struggle proves one truth that sets us free:<br>
-                                Together is the only place to be—<br>
-                                An unbreakable bond for all eternity.
-                            </p>
-                        </div>
-
-                        <!-- Footer -->
-                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1 border-t border-amber-800/15">
-                            <span>Page 4 of 5</span>
-                            <span class="italic">Turn to Birthday Wish →</span>
-                        </div>
-                    </div>
-                    <div class="page-shadow"></div>
-                </div>
-                <div class="page-face page-back">
-                    <div class="text-amber-900/25 font-script text-3xl">Happy Birthday</div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- SHEET 5: GRAND FINALE — BIRTHDAY POEM (z:1)-->
-            <!-- ========================================== -->
-            <section class="sheet" data-index="5" style="z-index: 1;">
-                <div class="page-face parchment-page" style="background: radial-gradient(circle at 50% 35%, #fffef9 50%, #f1e3c6 100%);">
-                    <div class="parchment-frame border-amber-500/70">
-                        <!-- Celebratory Top Banner -->
-                        <div class="text-center">
-                            <div class="inline-flex items-center gap-1.5 text-amber-700 text-xs uppercase tracking-[0.22em] font-semibold">
-                                <span>✦</span><span>Final Chapter</span><span>✦</span>
-                            </div>
-                            <h2 class="font-script text-3xl sm:text-4xl text-amber-900 leading-tight mt-0.5">
-                                Happy Birthday, My Love!
-                            </h2>
-                        </div>
-
-                        <!-- Full Heartfelt Birthday Poem -->
-                        <div class="space-y-2 text-center text-[14px] sm:text-[15.5px] leading-[1.48] text-stone-800 px-1 my-auto">
-                            <p class="verse-line">
-                                You bring a joy nothing on earth can touch,<br>
-                                My heart could never love another half as much.
-                            </p>
-                            <p class="verse-line">
-                                To wake each morning to your gentle face,<br>
-                                Is God’s own blessing and His sweetest grace.
-                            </p>
-                            <p class="verse-line">
-                                I vow to guard your smile, our home’s sweet peace,<br>
-                                With tender love that never once will cease.
-                            </p>
-                            <p class="verse-line">
-                                You are the priceless gift I never could repay,<br>
-                                My life’s true meaning starts with you each day.
-                            </p>
-                            <p class="verse-line font-semibold text-amber-950 pt-0.5">
-                                Today is yours—shine bright in every way,<br>
-                                I love you most. Happy, Happy Birthday! ❤️
-                            </p>
-                        </div>
-
-                        <!-- Bottom Replay & Sparkle Action -->
-                        <div class="pt-1.5 border-t border-amber-800/20 flex items-center justify-between gap-2">
-                            <button type="button" id="celebrate-again-btn" class="px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400/60 text-xs font-semibold transition flex items-center gap-1">
-                                <span>✨</span><span>Celebrate</span>
-                            </button>
-
-                            <span class="font-script text-lg text-amber-900">Forever Yours</span>
-
-                            <button type="button" id="replay-book-btn" class="px-3 py-1 rounded-full bg-stone-900 hover:bg-stone-800 text-amber-200 text-xs font-semibold transition flex items-center gap-1">
-                                <span>↺</span><span>Read Again</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- Bottom Navigation Controls & Chapter Progress Dots -->
-    <footer class="relative z-20 w-full max-w-md flex flex-col items-center gap-2 pb-1">
-        <!-- Chapter Progress Dots -->
-        <div class="flex items-center gap-2.5" id="chapter-dots" aria-label="Storybook Chapters">
-            <button type="button" data-goto="0" class="dot w-2.5 h-2.5 rounded-full bg-amber-300 scale-125 transition-all" title="Cover"></button>
-            <button type="button" data-goto="1" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter I: Across the Miles"></button>
-            <button type="button" data-goto="2" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter II: The Star at Reception"></button>
-            <button type="button" data-goto="3" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter III: Laughter & Sparks"></button>
-            <button type="button" data-goto="4" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter IV: Storms & Quiet Mornings"></button>
-            <button type="button" data-goto="5" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="The Birthday Poem"></button>
-        </div>
-
-        <!-- Prev / Next Page Buttons -->
-        <div class="flex items-center justify-center gap-4 w-full px-4">
-            <button type="button" id="prev-btn" disabled class="px-4 py-2 rounded-full bg-slate-900/80 border border-amber-400/30 text-amber-200 text-xs sm:text-sm font-medium disabled:opacity-30 disabled:pointer-events-none hover:border-amber-300 transition backdrop-blur-sm">
-                ← Previous
-            </button>
-
-            <span id="page-indicator" class="text-xs text-amber-100/75 tracking-wider uppercase min-w-[95px] text-center">
-                Cover
-            </span>
-
-            <button type="button" id="next-btn" class="px-5 py-2 rounded-full bg-amber-400/95 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition">
-                Next Page →
-            </button>
-        </div>
-    </footer>
-
-    <script>
-        /**
-         * ============================================================================
-         * 1. AMBIENT NIGHT SKY & FLOATING ROSE PETALS CANVAS
-         * ============================================================================
-         */
-        (function initAmbientBackground() {
-            const canvas = document.getElementById('ambient-canvas');
-            const ctx = canvas.getContext('2d');
-            let width, height;
-            let stars = [];
-            let petals = [];
-
-            function resize() {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
-            }
-
-            function createParticles() {
-                stars = [];
-                const starCount = Math.min(95, Math.floor((width * height) / 11000));
-                for (let i = 0; i < starCount; i++) {
-                    stars.push({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        r: Math.random() * 1.6 + 0.4,
-                        alpha: Math.random(),
-                        speed: Math.random() * 0.015 + 0.005,
-                        gold: Math.random() > 0.35
-                    });
-                }
-
-                petals = [];
-                const petalCount = Math.min(22, Math.floor(width / 45));
-                for (let i = 0; i < petalCount; i++) {
-                    petals.push({
-                        x: Math.random() * width,
-                        y: Math.random() * height,
-                        size: Math.random() * 6 + 4,
-                        speedY: Math.random() * 0.45 + 0.2,
-                        speedX: Math.random() * 0.4 - 0.2,
-                        angle: Math.random() * Math.PI * 2,
-                        spin: (Math.random() - 0.5) * 0.02,
-                        opacity: Math.random() * 0.35 + 0.15,
-                        isGoldBokeh: Math.random() > 0.55
-                    });
-                }
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, width, height);
-
-                // Twinkling stars
-                for (const s of stars) {
-                    s.alpha += s.speed;
-                    if (s.alpha > 1 || s.alpha < 0.15) s.speed = -s.speed;
-                    ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = s.gold
-                        ? `rgba(248, 226, 156, ${s.alpha})`
-                        : `rgba(255, 255, 255, ${s.alpha * 0.85})`;
-                    ctx.fill();
-                }
-
-                // Soft floating petals & golden bokeh
-                for (const p of petals) {
-                    p.y += p.speedY;
-                    p.x += p.speedX + Math.sin(p.angle) * 0.25;
-                    p.angle += p.spin;
-
-                    if (p.y > height + 15) {
-                        p.y = -15;
-                        p.x = Math.random() * width;
-                    }
-
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.angle);
-
-                    if (p.isGoldBokeh) {
-                        ctx.beginPath();
-                        ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity * 0.65})`;
-                        ctx.fill();
-                    } else {
-                        // Soft rose petal shape
-                        ctx.beginPath();
-                        ctx.moveTo(0, -p.size);
-                        ctx.bezierCurveTo(p.size, -p.size * 0.5, p.size * 0.8, p.size, 0, p.size);
-                        ctx.bezierCurveTo(-p.size * 0.8, p.size, -p.size, -p.size * 0.5, 0, -p.size);
-                        ctx.fillStyle = `rgba(232, 121, 146, ${p.opacity})`;
-                        ctx.fill();
-                    }
-                    ctx.restore();
-                }
-
-                requestAnimationFrame(draw);
-            }
-
-            window.addEventListener('resize', () => {
-                resize();
-                createParticles();
-            });
-            resize();
-            createParticles();
-            draw();
-        })();
-
-        /**
-         * ============================================================================
-         * 2. BIRTHDAY FINALE CELEBRATION SPARKLES & FLOATING HEARTS
-         * ============================================================================
-         */
-        const celebration = (function () {
-            const canvas = document.getElementById('celebration-canvas');
-            const ctx = canvas.getContext('2d');
-            let particles = [];
-            let animating = false;
-
-            function resize() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-            window.addEventListener('resize', resize);
-            resize();
-
-            function drawHeart(ctx, x, y, size, color, alpha) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.globalAlpha = alpha;
-                ctx.fillStyle = color;
-                ctx.beginPath();
-                const topCurveHeight = size * 0.3;
-                ctx.moveTo(0, topCurveHeight);
-                ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
-                ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
-                ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
-                ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            }
-
-            function burst() {
-                const colors = ['#ffd700', '#fcf6ba', '#ff758f', '#ffb3c1', '#f3e5ab'];
-                const cx = window.innerWidth / 2;
-                const cy = window.innerHeight * 0.55;
-
-                for (let i = 0; i < 65; i++) {
-                    const angle = Math.random() * Math.PI * 2;
-                    const velocity = Math.random() * 6 + 2;
-                    particles.push({
-                        x: cx,
-                        y: cy,
-                        vx: Math.cos(angle) * velocity,
-                        vy: Math.sin(angle) * velocity - 2.5,
-                        size: Math.random() * 10 + 6,
-                        color: colors[Math.floor(Math.random() * colors.length)],
-                        alpha: 1,
-                        decay: Math.random() * 0.012 + 0.007,
-                        isHeart: Math.random() > 0.38
-                    });
-                }
-
-                if (!animating) {
-                    animating = true;
-                    loop();
-                }
-            }
-
-            function loop() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    const p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += 0.07; // gentle gravity
-                    p.vx *= 0.99;
-                    p.alpha -= p.decay;
-
-                    if (p.alpha <= 0) {
-                        particles.splice(i, 1);
-                        continue;
-                    }
-
-                    if (p.isHeart) {
-                        drawHeart(ctx, p.x, p.y, p.size, p.color, p.alpha);
-                    } else {
-                        ctx.save();
-                        ctx.globalAlpha = p.alpha;
-                        ctx.fillStyle = p.color;
-                        ctx.beginPath();
-                        ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.restore();
-                    }
-                }
-
-                if (particles.length > 0) {
-                    requestAnimationFrame(loop);
-                } else {
-                    animating = false;
-                }
-            }
-
-            return { burst };
-        })();
-
-        /**
-         * ============================================================================
-         * 3. GENTLE WEB AUDIO API MUSIC BOX / SOFT PIANO MELODY & PAGE FLIP SOUND
-         * ============================================================================
-         */
-        const soundEngine = (function () {
-            let audioCtx = null;
-            let isPlaying = false;
-            let melodyTimer = null;
-            let noteIndex = 0;
-
-            // Romantic gentle arpeggio melody frequencies (F Major / D Minor warm music box)
-            const melodyNotes = [
-                349.23, 440.00, 523.25, 659.25, // Fmaj7
-                587.33, 523.25, 440.00, 392.00, // Dm7 -> C
-                329.63, 392.00, 493.88, 587.33, // Em7
-                523.25, 440.00, 349.23, 440.00  // Fmaj
-            ];
-
-            function ensureContext() {
-                if (!audioCtx) {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-            }
-
-            function playSoftNote(freq) {
-                if (!audioCtx || !isPlaying) return;
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, now);
-
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.start(now);
-                osc.stop(now + 2.3);
-            }
-
-            function playPageRustle() {
-                try {
-                    if (!audioCtx) return; // Only play subtle sound if user already interacted with audio
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(190, now);
-                    osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
-                    gain.gain.setValueAtTime(0.025, now);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.16);
-                } catch (e) {
-                    // Fail silently if audio blocked
-                }
-            }
-
-            function toggle() {
-                const label = document.getElementById('music-label');
-                const icon = document.getElementById('music-icon');
-
-                if (!isPlaying) {
-                    ensureContext();
-                    isPlaying = true;
-                    label.textContent = 'Pause Melody';
-                    icon.textContent = '🎶';
-                    playSoftNote(melodyNotes[noteIndex % melodyNotes.length]);
-                    noteIndex++;
-                    melodyTimer = setInterval(() => {
-                        playSoftNote(melodyNotes[noteIndex % melodyNotes.length]);
-                        noteIndex++;
-                    }, 950);
-                } else {
-                    isPlaying = false;
-                    clearInterval(melodyTimer);
-                    label.textContent = 'Play Soft Melody';
-                    icon.textContent = '🎵';
-                }
-            }
-
-            return { toggle, playPageRustle };
-        })();
-
-        /**
-         * ============================================================================
-         * 4. 3D STORYBOOK PAGE FLIPPING & TOUCH SWIPE CONTROLLER
-         * ============================================================================
-         */
-        document.addEventListener('DOMContentLoaded', () => {
-            const sheets = Array.from(document.querySelectorAll('.sheet'));
-            const totalSheets = sheets.length; // 6 sheets (index 0 = Cover, 1..5 = Pages)
-            let currentPage = 0;
-
-            const prevBtn = document.getElementById('prev-btn');
-            const nextBtn = document.getElementById('next-btn');
-            const openBookBtn = document.getElementById('open-book-btn');
-            const replayBtn = document.getElementById('replay-book-btn');
-            const celebrateBtn = document.getElementById('celebrate-again-btn');
-            const pageIndicator = document.getElementById('page-indicator');
-            const dots = Array.from(document.querySelectorAll('.dot'));
-            const musicToggle = document.getElementById('music-toggle');
-
-            const chapterLabels = [
-                'Cover',
-                'Chapter I',
-                'Chapter II',
-                'Chapter III',
-                'Chapter IV',
-                'Birthday Wish'
-            ];
-
-            function updateBookState() {
-                sheets.forEach((sheet, idx) => {
-                    sheet.classList.remove('active-page');
-                    if (idx < currentPage) {
-                        sheet.classList.add('flipped');
-                        sheet.style.zIndex = idx + 1;
-                    } else {
-                        sheet.classList.remove('flipped');
-                        sheet.style.zIndex = totalSheets - idx;
-                    }
-                });
-
-                // Mark active page for staggered poetic verse animations
-                if (sheets[currentPage]) {
-                    sheets[currentPage].classList.add('active-page');
-                }
-
-                // Update navigation UI
-                prevBtn.disabled = currentPage === 0;
-                if (currentPage === totalSheets - 1) {
-                    nextBtn.textContent = '↺ Replay';
-                } else if (currentPage === 0) {
-                    nextBtn.textContent = 'Open Book →';
-                } else {
-                    nextBtn.textContent = 'Next Page →';
-                }
-
-                pageIndicator.textContent = chapterLabels[currentPage] || '';
-
-                // Update progress dots
-                dots.forEach((dot, idx) => {
-                    if (idx === currentPage) {
-                        dot.classList.remove('bg-amber-100/35', 'w-2', 'h-2');
-                        dot.classList.add('bg-amber-300', 'w-2.5', 'h-2.5', 'scale-125');
-                    } else {
-                        dot.classList.remove('bg-amber-300', 'w-2.5', 'h-2.5', 'scale-125');
-                        dot.classList.add('bg-amber-100/35', 'w-2', 'h-2');
-                    }
-                });
-
-                // Trigger celebratory hearts & sparkles on the final birthday page
-                if (currentPage === totalSheets - 1) {
-                    setTimeout(() => celebration.burst(), 450);
-                }
-            }
-
-            function goToPage(targetPage) {
-                const clamped = Math.max(0, Math.min(totalSheets - 1, targetPage));
-                if (clamped !== currentPage) {
-                    currentPage = clamped;
-                    soundEngine.playPageRustle();
-                    updateBookState();
-                }
-            }
-
-            function nextPage() {
-                if (currentPage < totalSheets - 1) {
-                    goToPage(currentPage + 1);
-                } else {
-                    goToPage(0);
-                }
-            }
-
-            function prevPage() {
-                if (currentPage > 0) {
-                    goToPage(currentPage - 1);
-                }
-            }
-
-            // Button Listeners
-            nextBtn.addEventListener('click', nextPage);
-            prevBtn.addEventListener('click', prevPage);
-            openBookBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                goToPage(1);
-            });
-            replayBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                goToPage(0);
-            });
-            celebrateBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                celebration.burst();
-            });
-            musicToggle.addEventListener('click', () => soundEngine.toggle());
-
-            // Dot Navigation
-            dots.forEach((dot) => {
-                dot.addEventListener('click', () => {
-                    const idx = parseInt(dot.getAttribute('data-goto'), 10);
-                    goToPage(idx);
-                });
-            });
-
-            // Click on active sheet to advance (except on final page buttons)
-            sheets.forEach((sheet, idx) => {
-                sheet.addEventListener('click', (e) => {
-                    if (e.target.closest('button')) return;
-                    if (idx === currentPage && currentPage < totalSheets - 1) {
-                        nextPage();
-                    }
-                });
-            });
-
-            // Touch Swipe Support for Mobile
-            let touchStartX = 0;
-            let touchStartY = 0;
-            const bookStage = document.getElementById('book-stage');
-
-            bookStage.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
-                touchStartY = e.changedTouches[0].screenY;
-            }, { passive: true });
-
-            bookStage.addEventListener('touchend', (e) => {
-                const touchEndX = e.changedTouches[0].screenX;
-                const touchEndY = e.changedTouches[0].screenY;
-                const dx = touchEndX - touchStartX;
-                const dy = touchEndY - touchStartY;
-
-                // Horizontal swipe threshold
-                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-                    if (dx < 0) {
-                        nextPage();
-                    } else {
-                        prevPage();
-                    }
-                }
-            }, { passive: true });
-
-            // Keyboard Arrow Navigation
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'ArrowRight') nextPage();
-                if (e.key === 'ArrowLeft') prevPage();
-            });
-
-            // Initialize initial state
-            updateBookState();
-        });
-    </script>
-</body>
-</html>
+                                <circle cx="110" cy="18" r="1.5" fill="#f3e5ab" opacity="0.9"/
