@@ -12,7 +12,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
     
     <style>
-        /* Custom Fonts & Variables */
         :root {
             --gold-primary: #d4af37;
             --gold-light: #f3e5ab;
@@ -30,9 +29,8 @@
         }
 
         html {
-            scroll-behavior: smooth;
-            -webkit-overflow-scrolling: touch;
             background: #060814;
+            -webkit-overflow-scrolling: touch;
         }
 
         body {
@@ -55,52 +53,39 @@
         button {
             user-select: none;
             -webkit-user-select: none;
+            cursor: pointer;
         }
 
-        .font-script {
-            font-family: 'Great Vibes', cursive;
-        }
+        .font-script { font-family: 'Great Vibes', cursive; }
+        .font-display { font-family: 'Playfair Display', Georgia, serif; }
+        .font-serif-body { font-family: 'Cormorant Garamond', Georgia, serif; }
 
-        .font-display {
-            font-family: 'Playfair Display', Georgia, serif;
-        }
-
-        .font-serif-body {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-        }
-
-        /* Background Canvas for Twinkling Stars & Floating Rose Petals */
         #ambient-canvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
             z-index: 0;
         }
 
-        /* Celebration Confetti / Heart Canvas */
         #celebration-canvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
             z-index: 50;
         }
 
-        /* 3D Book Perspective Stage */
+        /* Book Stage */
         .book-stage {
             position: relative;
             z-index: 10;
             width: 92vw;
             max-width: 500px;
             height: min(72svh, 660px);
-            min-height: 470px;
-            perspective: 2200px;
-            -webkit-perspective: 2200px;
+            min-height: 460px;
             margin: auto;
             display: flex;
             align-items: center;
@@ -114,30 +99,24 @@
             }
         }
 
-        /* Book Wrapper — flat at rest so iOS Safari allows native scrolling inside pages */
+        /* Book Wrapper */
         .book {
             position: relative;
             width: 100%;
             height: 100%;
-            transform-style: flat;
             box-shadow: 
                 0 20px 42px -12px rgba(0, 0, 0, 0.72),
                 0 0 28px rgba(212, 175, 55, 0.14);
             border-radius: 6px 18px 18px 6px;
         }
 
-        .book.is-flipping {
-            transform-style: preserve-3d;
-            -webkit-transform-style: preserve-3d;
-        }
-
-        /* Realistic Spine Effect on Left Edge */
+        /* Spine Effect */
         .book::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
-            width: 24px;
+            width: 22px;
             height: 100%;
             background: linear-gradient(90deg, 
                 rgba(0,0,0,0.45) 0%, 
@@ -149,7 +128,7 @@
             border-radius: 6px 0 0 6px;
         }
 
-        /* Stacked Page Edge Thickness Effect on Right */
+        /* Stacked Page Edges */
         .book-edges {
             position: absolute;
             top: 4px;
@@ -167,59 +146,48 @@
             z-index: 1;
         }
 
-        /* Individual Sheet / Leaf */
+        /* Individual Sheet — smooth GPU transition without iOS 3D scroll bugs */
         .sheet {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
-            transform-origin: left center;
-            -webkit-transform-origin: left center;
-            transform-style: flat;
-            transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.25, 1);
             border-radius: 6px 18px 18px 6px;
+            transform-origin: left center;
+            transition: transform 0.55s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.45s ease;
+            opacity: 0;
             pointer-events: none;
+            visibility: hidden;
+            transform: translate3d(18px, 0, 0) scale(0.98);
         }
 
         .sheet.active-page {
+            opacity: 1;
             pointer-events: auto;
-            cursor: pointer;
-        }
-
-        .sheet.is-animating {
-            transform-style: preserve-3d;
-            -webkit-transform-style: preserve-3d;
-            will-change: transform;
+            visibility: visible;
+            transform: translate3d(0, 0, 0) scale(1);
+            z-index: 10;
         }
 
         .sheet.flipped {
-            transform: rotateY(-178deg);
+            opacity: 0;
             pointer-events: none;
-        }
-
-        /* Hide fully flipped sheets after transition to eliminate iOS z-fighting & overdraw */
-        .sheet.settled-flipped {
             visibility: hidden;
-            pointer-events: none;
+            transform: translate3d(-28px, 0, 0) scale(0.96);
+            z-index: 2;
         }
 
-        /* Front & Back Faces of Each Sheet */
+        /* Page Face */
         .page-face {
-            position: absolute;
-            top: 0;
-            left: 0;
             width: 100%;
             height: 100%;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
             border-radius: 6px 18px 18px 6px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
         }
 
-        /* Parchment Page Styling */
+        /* Parchment Page */
         .parchment-page {
             background: 
                 radial-gradient(circle at 50% 50%, rgba(255, 253, 247, 0.96) 55%, rgba(235, 221, 195, 0.95) 100%),
@@ -235,36 +203,9 @@
             }
         }
 
-        /* Back of Flipped Sheet (visible briefly during 3D turn) */
-        .page-back {
-            transform: rotateY(180deg);
-            background: linear-gradient(135deg, #efe4ce 0%, #e4d4b7 100%);
-            border-radius: 18px 6px 6px 18px;
-            box-shadow: inset -15px 0 30px rgba(0, 0, 0, 0.18);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Dynamic Shadow Overlay during Page Turn */
-        .page-shadow {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.28) 100%);
-            opacity: 0;
-            transition: opacity 0.55s ease;
-            pointer-events: none;
-            z-index: 30;
-        }
-
-        .sheet.flipped .page-shadow {
-            opacity: 1;
-        }
-
-        /* Hardcover Styling */
+        /* Hardcover */
         .book-cover {
-            background: 
-                radial-gradient(circle at 30% 25%, #232d5b 0%, #121733 65%, #090c1d 100%);
+            background: radial-gradient(circle at 30% 25%, #232d5b 0%, #121733 65%, #090c1d 100%);
             border: 2px solid rgba(212, 175, 55, 0.55);
             box-shadow: 
                 inset 14px 0 25px rgba(0,0,0,0.6),
@@ -273,7 +214,7 @@
             color: var(--gold-light);
         }
 
-        /* Gold Foil Inner Frame */
+        /* Scrollable Inner Frames */
         .gold-frame {
             border: 1.5px solid rgba(212, 175, 55, 0.65);
             border-radius: 12px;
@@ -287,7 +228,6 @@
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-y: contain;
-            touch-action: pan-y;
         }
 
         .gold-frame::after {
@@ -299,7 +239,6 @@
             pointer-events: none;
         }
 
-        /* Parchment Inner Gold Border — Smooth Native iOS Scroll Container */
         .parchment-frame {
             border: 1px solid rgba(180, 138, 62, 0.45);
             border-radius: 10px;
@@ -313,20 +252,16 @@
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-y: contain;
-            touch-action: pan-y;
             scrollbar-width: thin;
             scrollbar-color: rgba(180, 138, 62, 0.4) transparent;
         }
 
-        .parchment-frame::-webkit-scrollbar {
-            width: 4px;
-        }
+        .parchment-frame::-webkit-scrollbar { width: 4px; }
         .parchment-frame::-webkit-scrollbar-thumb {
             background: rgba(180, 138, 62, 0.4);
             border-radius: 4px;
         }
 
-        /* Gold Foil Text Gradient */
         .gold-foil-text {
             background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #fbf5b7 100%);
             -webkit-background-clip: text;
@@ -335,43 +270,30 @@
             text-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
         }
 
-        /* Shimmer Button */
         .btn-gold {
             background: linear-gradient(135deg, #c69c3a 0%, #f1da8a 50%, #b88928 100%);
             color: #16192e;
             font-weight: 700;
             letter-spacing: 0.05em;
             box-shadow: 0 4px 18px rgba(212, 175, 55, 0.4);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            position: relative;
-            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .btn-gold:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 24px rgba(212, 175, 55, 0.65);
-        }
+        .btn-gold:active { transform: scale(0.96); }
 
-        .btn-gold:active {
-            transform: scale(0.97);
-        }
-
-        /* Animations for Chapter Illustrations */
+        /* Chapter SVG Animations */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
         }
-
         @keyframes pulseGlow {
             0%, 100% { opacity: 0.75; transform: scale(1); }
             50% { opacity: 1; transform: scale(1.08); }
         }
-
         @keyframes dashPlane {
             0% { stroke-dashoffset: 180; }
             100% { stroke-dashoffset: 0; }
         }
-
         @keyframes heartbeat {
             0%, 100% { transform: scale(1); }
             15% { transform: scale(1.16); }
@@ -387,7 +309,6 @@
             animation: dashPlane 3.5s ease-in-out infinite alternate;
         }
 
-        /* Pause SVG animations on hidden/inactive sheets to save mobile GPU */
         .sheet:not(.active-page) .anim-float,
         .sheet:not(.active-page) .anim-pulse-star,
         .sheet:not(.active-page) .anim-heart,
@@ -395,33 +316,29 @@
             animation-play-state: paused;
         }
 
-        /* Staggered Verse Reveal when Page Becomes Active */
+        /* Staggered Verse Reveal */
         .verse-line {
             opacity: 0;
             transform: translateY(8px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
+            transition: opacity 0.55s ease, transform 0.55s ease;
         }
-
         .sheet.active-page .verse-line {
             opacity: 1;
             transform: translateY(0);
         }
-
-        .sheet.active-page .verse-line:nth-child(1) { transition-delay: 0.12s; }
-        .sheet.active-page .verse-line:nth-child(2) { transition-delay: 0.24s; }
-        .sheet.active-page .verse-line:nth-child(3) { transition-delay: 0.36s; }
-        .sheet.active-page .verse-line:nth-child(4) { transition-delay: 0.48s; }
-        .sheet.active-page .verse-line:nth-child(5) { transition-delay: 0.6s; }
+        .sheet.active-page .verse-line:nth-child(1) { transition-delay: 0.1s; }
+        .sheet.active-page .verse-line:nth-child(2) { transition-delay: 0.2s; }
+        .sheet.active-page .verse-line:nth-child(3) { transition-delay: 0.3s; }
+        .sheet.active-page .verse-line:nth-child(4) { transition-delay: 0.4s; }
+        .sheet.active-page .verse-line:nth-child(5) { transition-delay: 0.5s; }
     </style>
 </head>
 <body>
 
-    <!-- Ambient Night Sky & Floating Petals Canvas -->
     <canvas id="ambient-canvas"></canvas>
-    <!-- Birthday Finale Confetti & Hearts Canvas -->
     <canvas id="celebration-canvas"></canvas>
 
-    <!-- Top Control Bar: Title & Music Toggle -->
+    <!-- Top Control Bar -->
     <header class="relative z-20 w-full max-w-xl flex items-center justify-between px-2 py-1">
         <div class="flex items-center gap-2">
             <span class="text-amber-300 text-lg">✦</span>
@@ -434,19 +351,15 @@
         </button>
     </header>
 
-    <!-- Main 3D Storybook Stage -->
+    <!-- Storybook Stage -->
     <main class="book-stage" id="book-stage">
         <div class="book" id="book">
-            <!-- Realistic Stacked Paper Edges -->
             <div class="book-edges"></div>
 
-            <!-- ========================================== -->
-            <!-- SHEET 0: FRONT COVER (z-index: 6)          -->
-            <!-- ========================================== -->
-            <section class="sheet active-page" data-index="0" style="z-index: 6;">
+            <!-- SHEET 0: FRONT COVER -->
+            <section class="sheet active-page" data-index="0">
                 <div class="page-face book-cover">
                     <div class="gold-frame text-center">
-                        <!-- Top Ornamental Stars -->
                         <div class="flex flex-col items-center gap-1 mt-1 shrink-0">
                             <div class="text-amber-300/80 text-xs tracking-[0.35em] uppercase">A Love Written Across Skies</div>
                             <div class="flex items-center gap-3 text-amber-400/70 text-sm">
@@ -454,13 +367,10 @@
                             </div>
                         </div>
 
-                        <!-- Center Emblem & Title -->
                         <div class="my-auto py-3 flex flex-col items-center px-2">
-                            <!-- Custom Golden Star & Crescent Crest SVG -->
                             <svg class="w-20 h-20 sm:w-24 sm:h-24 mb-3 anim-float shrink-0" viewBox="0 0 120 120" fill="none">
                                 <circle cx="60" cy="60" r="50" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
                                 <circle cx="60" cy="60" r="42" stroke="url(#goldGrad)" stroke-width="1.5"/>
-                                <!-- Glowing North Star -->
                                 <path d="M60 22 L65 52 L95 57 L65 62 L60 92 L55 62 L25 57 L55 52 Z" fill="url(#goldGrad)" class="anim-pulse-star"/>
                                 <circle cx="40" cy="36" r="2" fill="#fcf6ba"/>
                                 <circle cx="82" cy="38" r="1.5" fill="#fcf6ba"/>
@@ -485,38 +395,691 @@
                             </p>
                         </div>
 
-                        <!-- Open Book CTA -->
                         <div class="mb-1 flex flex-col items-center gap-2 shrink-0">
                             <button type="button" id="open-book-btn" class="btn-gold px-6 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-widest flex items-center gap-2">
                                 <span>Open Our Book</span>
                                 <span>→</span>
                             </button>
-                            <span class="text-[11px] text-amber-200/50 italic">Tap page or swipe to turn chapters</span>
+                            <span class="text-[11px] text-amber-200/50 italic">Tap button or swipe left to turn chapters</span>
                         </div>
                     </div>
-                    <div class="page-shadow"></div>
-                </div>
-                <div class="page-face page-back">
-                    <div class="text-amber-900/25 font-script text-3xl">Chapter I</div>
                 </div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- SHEET 1: CHAPTER I — INDIA TO JORDAN (z:5) -->
-            <!-- ========================================== -->
-            <section class="sheet" data-index="1" style="z-index: 5;">
+            <!-- SHEET 1: CHAPTER I -->
+            <section class="sheet" data-index="1">
                 <div class="page-face parchment-page">
                     <div class="parchment-frame">
-                        <!-- Chapter Header -->
                         <div class="text-center shrink-0">
                             <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter I</span>
                             <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Across the Miles</h2>
                             <p class="text-xs italic text-amber-900/75">From India to Jordan</p>
                         </div>
 
-                        <!-- Custom SVG Illustration: India to Jordan Shooting Star Flight -->
                         <div class="my-1 flex justify-center shrink-0">
                             <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
                                 <rect x="10" y="6" width="280" height="98" rx="12" fill="#141b38"/>
                                 <circle cx="45" cy="24" r="1.3" fill="#f3e5ab" opacity="0.8"/>
-                                <circle cx="110" cy="18" r="1.5" fill="#f3e5ab" opacity="0.9"/
+                                <circle cx="110" cy="18" r="1.5" fill="#f3e5ab" opacity="0.9"/>
+                                <circle cx="185" cy="22" r="1.2" fill="#f3e5ab" opacity="0.7"/>
+                                <circle cx="255" cy="28" r="1.6" fill="#f3e5ab" opacity="0.95"/>
+                                <circle cx="150" cy="42" r="1" fill="#f3e5ab" opacity="0.6"/>
+                                <path d="M10 88 Q45 78 85 88 L85 104 L10 104 Z" fill="#1f2a52"/>
+                                <path d="M210 88 Q250 74 290 86 L290 104 L210 104 Z" fill="#1f2a52"/>
+                                <path d="M52 78 Q150 12 248 75" stroke="#d4af37" stroke-width="2" stroke-linecap="round" class="flight-arc"/>
+                                <circle cx="52" cy="78" r="4" fill="#f3e5ab"/>
+                                <text x="52" y="96" fill="#f3e5ab" font-size="9" text-anchor="middle" font-family="serif" letter-spacing="1">INDIA</text>
+                                <circle cx="248" cy="75" r="4.5" fill="#ffd700" class="anim-pulse-star"/>
+                                <text x="248" y="96" fill="#ffd700" font-size="9" text-anchor="middle" font-family="serif" letter-spacing="1">JORDAN</text>
+                                <path d="M248 48 L250 55 L257 57 L250 59 L248 66 L246 59 L239 57 L246 55 Z" fill="#fcf6ba" class="anim-pulse-star"/>
+                            </svg>
+                        </div>
+
+                        <div class="space-y-2.5 text-center text-[15px] sm:text-[17px] leading-relaxed text-stone-800 px-1 my-auto py-1">
+                            <p class="verse-line">
+                                I left the familiar warmth of India behind,<br>
+                                With dreams of honest work upon my mind.
+                            </p>
+                            <p class="verse-line">
+                                Across the clouds to Jordan’s golden sand,<br>
+                                A quiet traveler in a foreign land.
+                            </p>
+                            <p class="verse-line italic font-medium text-amber-950">
+                                Little did I know that destiny had planned,<br>
+                                My whole world waiting where you stand.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1.5 border-t border-amber-800/15 shrink-0">
+                            <span>Page 1 of 5</span>
+                            <span class="italic">Swipe or tap Next →</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHEET 2: CHAPTER II -->
+            <section class="sheet" data-index="2">
+                <div class="page-face parchment-page">
+                    <div class="parchment-frame">
+                        <div class="text-center shrink-0">
+                            <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter II</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">The Star at Reception</h2>
+                            <p class="text-xs italic text-amber-900/75">The First Glance That Changed Everything</p>
+                        </div>
+
+                        <div class="my-1 flex justify-center shrink-0">
+                            <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
+                                <rect x="10" y="6" width="280" height="98" rx="12" fill="#121833"/>
+                                <path d="M55 30 L95 45 L125 24 M175 24 L205 45 L245 30" stroke="#d4af37" stroke-width="0.8" opacity="0.45"/>
+                                <circle cx="55" cy="30" r="2" fill="#f3e5ab"/>
+                                <circle cx="95" cy="45" r="1.5" fill="#f3e5ab"/>
+                                <circle cx="205" cy="45" r="1.5" fill="#f3e5ab"/>
+                                <circle cx="245" cy="30" r="2" fill="#f3e5ab"/>
+                                <circle cx="150" cy="55" r="34" fill="url(#starAura)" opacity="0.4"/>
+                                <path d="M126 95 L136 56 L150 74 L164 56 L174 95" stroke="#f3e5ab" stroke-width="2" fill="rgba(212,175,55,0.12)" stroke-linejoin="round"/>
+                                <path d="M136 56 L144 68 L150 62 L156 68 L164 56" stroke="#d4af37" stroke-width="1.5"/>
+                                <path d="M150 16 L154 34 L172 38 L154 42 L150 60 L146 42 L128 38 L146 34 Z" fill="#fcf6ba" class="anim-pulse-star"/>
+                                <defs>
+                                    <radialGradient id="starAura" cx="0.5" cy="0.5" r="0.5">
+                                        <stop offset="0%" stop-color="#ffd700"/>
+                                        <stop offset="100%" stop-color="#121833" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <div class="space-y-2.5 text-center text-[15px] sm:text-[17px] leading-relaxed text-stone-800 px-1 my-auto py-1">
+                            <p class="verse-line">
+                                And there you were, right at reception’s door,<br>
+                                A sight my eyes had never known before.
+                            </p>
+                            <p class="verse-line">
+                                Dressed in your blazer, poised and shining bright,<br>
+                                In striking contrast to the world in sight—
+                            </p>
+                            <p class="verse-line italic font-medium text-amber-950">
+                                Just like a solitary, radiant star,<br>
+                                That lit the midnight sky from near and far.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1.5 border-t border-amber-800/15 shrink-0">
+                            <span>Page 2 of 5</span>
+                            <span class="italic">Swipe or tap Next →</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHEET 3: CHAPTER III -->
+            <section class="sheet" data-index="3">
+                <div class="page-face parchment-page">
+                    <div class="parchment-frame">
+                        <div class="text-center shrink-0">
+                            <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter III</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Laughter, Jokes &amp; Sparks</h2>
+                            <p class="text-xs italic text-amber-900/75">Falling in Love Before We Knew</p>
+                        </div>
+
+                        <div class="my-1 flex justify-center shrink-0">
+                            <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
+                                <rect x="10" y="6" width="280" height="98" rx="12" fill="#181e3d"/>
+                                <path d="M135 45 C135 33, 117 33, 117 45 C117 58, 135 68, 135 74 C135 68, 153 58, 153 45 C153 33, 135 33, 135 45 Z" stroke="#f3e5ab" stroke-width="2" fill="rgba(243,229,171,0.12)" class="anim-float"/>
+                                <path d="M165 49 C165 37, 147 37, 147 49 C147 62, 165 72, 165 78 C165 72, 183 62, 183 49 C183 37, 165 37, 165 49 Z" stroke="#d4af37" stroke-width="2" fill="rgba(212,175,55,0.18)" class="anim-float"/>
+                                <circle cx="95" cy="40" r="2" fill="#ffd700" class="anim-pulse-star"/>
+                                <circle cx="205" cy="42" r="2" fill="#ffd700" class="anim-pulse-star"/>
+                                <path d="M150 18 L152 24 L158 26 L152 28 L150 34 L148 28 L142 26 L148 24 Z" fill="#fcf6ba"/>
+                                <path d="M105 72 L106.5 76 L110.5 77.5 L106.5 79 L105 83 L103.5 79 L99.5 77.5 L103.5 76 Z" fill="#f3e5ab"/>
+                                <path d="M195 70 L196.5 74 L200.5 75.5 L196.5 77 L195 81 L193.5 77 L189.5 75.5 L193.5 74 Z" fill="#f3e5ab"/>
+                            </svg>
+                        </div>
+
+                        <div class="space-y-2.5 text-center text-[15px] sm:text-[17px] leading-relaxed text-stone-800 px-1 my-auto py-1">
+                            <p class="verse-line">
+                                We talked for hours, traded jokes and smiled,<br>
+                                With playful arguments and banter wild.
+                            </p>
+                            <p class="verse-line">
+                                Through teasing words and laughter pure and free,<br>
+                                Two separate worlds became a “you and me.”
+                            </p>
+                            <p class="verse-line italic font-medium text-amber-950">
+                                Before our minds could ever pause or trace,<br>
+                                Our hearts had found their permanent embrace.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1.5 border-t border-amber-800/15 shrink-0">
+                            <span>Page 3 of 5</span>
+                            <span class="italic">Swipe or tap Next →</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHEET 4: CHAPTER IV -->
+            <section class="sheet" data-index="4">
+                <div class="page-face parchment-page">
+                    <div class="parchment-frame">
+                        <div class="text-center shrink-0">
+                            <span class="text-[11px] uppercase tracking-[0.28em] text-amber-800/80 font-semibold">Chapter IV</span>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">Through Storms &amp; Quiet Mornings</h2>
+                            <p class="text-xs italic text-amber-900/75">An Unbreakable Forever Bond</p>
+                        </div>
+
+                        <div class="my-1 flex justify-center shrink-0">
+                            <svg class="w-full max-w-[260px] h-24 sm:h-28" viewBox="0 0 300 110" fill="none">
+                                <rect x="10" y="6" width="280" height="98" rx="12" fill="#161d3b"/>
+                                <ellipse cx="150" cy="84" rx="85" ry="20" fill="rgba(243, 200, 105, 0.22)"/>
+                                <path d="M150 54 C132 34, 102 34, 102 54 C102 74, 132 74, 150 54 C168 34, 198 34, 198 54 C198 74, 168 74, 150 54 Z" stroke="url(#infGrad)" stroke-width="3.2" stroke-linecap="round"/>
+                                <path d="M150 48 C150 43, 143 43, 143 48 C143 53, 150 57, 150 60 C150 57, 157 53, 157 48 C157 43, 150 43, 150 48 Z" fill="#fcf6ba" class="anim-heart"/>
+                                <defs>
+                                    <linearGradient id="infGrad" x1="100" y1="35" x2="200" y2="75" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#bf953f"/>
+                                        <stop offset="50%" stop-color="#fcf6ba"/>
+                                        <stop offset="100%" stop-color="#d4af37"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <div class="space-y-2 text-center text-[14.5px] sm:text-[16.5px] leading-relaxed text-stone-800 px-1 my-auto py-1">
+                            <p class="verse-line">
+                                From warm shared showers where our laughter flows,<br>
+                                To stubborn fights when heavy tension grows—
+                            </p>
+                            <p class="verse-line">
+                                No matter how the storms may test our grace,<br>
+                                My mind and heart still hold your cherished face.
+                            </p>
+                            <p class="verse-line italic font-medium text-amber-950">
+                                Each struggle proves one truth that sets us free:<br>
+                                Together is the only place to be—<br>
+                                An unbreakable bond for all eternity.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-amber-900/70 pt-1.5 border-t border-amber-800/15 shrink-0">
+                            <span>Page 4 of 5</span>
+                            <span class="italic">Turn to Birthday Wish →</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SHEET 5: GRAND FINALE -->
+            <section class="sheet" data-index="5">
+                <div class="page-face parchment-page" style="background: radial-gradient(circle at 50% 35%, #fffef9 50%, #f1e3c6 100%);">
+                    <div class="parchment-frame border-amber-500/70">
+                        <div class="text-center shrink-0">
+                            <div class="inline-flex items-center gap-1.5 text-amber-700 text-xs uppercase tracking-[0.22em] font-semibold">
+                                <span>✦</span><span>Final Chapter</span><span>✦</span>
+                            </div>
+                            <h2 class="font-script text-3xl sm:text-4xl text-amber-900 leading-tight mt-0.5">
+                                Happy Birthday, My Love!
+                            </h2>
+                        </div>
+
+                        <div class="space-y-2 text-center text-[14px] sm:text-[15.5px] leading-[1.48] text-stone-800 px-1 my-auto py-1">
+                            <p class="verse-line">
+                                You bring a joy nothing on earth can touch,<br>
+                                My heart could never love another half as much.
+                            </p>
+                            <p class="verse-line">
+                                To wake each morning to your gentle face,<br>
+                                Is God’s own blessing and His sweetest grace.
+                            </p>
+                            <p class="verse-line">
+                                I vow to guard your smile, our home’s sweet peace,<br>
+                                With tender love that never once will cease.
+                            </p>
+                            <p class="verse-line">
+                                You are the priceless gift I never could repay,<br>
+                                My life’s true meaning starts with you each day.
+                            </p>
+                            <p class="verse-line font-semibold text-amber-950 pt-0.5">
+                                Today is yours—shine bright in every way,<br>
+                                I love you most. Happy, Happy Birthday! ❤️
+                            </p>
+                        </div>
+
+                        <div class="pt-1.5 border-t border-amber-800/20 flex items-center justify-between gap-2 shrink-0">
+                            <button type="button" id="celebrate-again-btn" class="px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400/60 text-xs font-semibold transition flex items-center gap-1">
+                                <span>✨</span><span>Celebrate</span>
+                            </button>
+
+                            <span class="font-script text-lg text-amber-900">Forever Yours</span>
+
+                            <button type="button" id="replay-book-btn" class="px-3 py-1 rounded-full bg-stone-900 hover:bg-stone-800 text-amber-200 text-xs font-semibold transition flex items-center gap-1">
+                                <span>↺</span><span>Read Again</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <footer class="relative z-20 w-full max-w-md flex flex-col items-center gap-2 pb-1">
+        <div class="flex items-center gap-2.5" id="chapter-dots" aria-label="Storybook Chapters">
+            <button type="button" data-goto="0" class="dot w-2.5 h-2.5 rounded-full bg-amber-300 scale-125 transition-all" title="Cover"></button>
+            <button type="button" data-goto="1" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter I"></button>
+            <button type="button" data-goto="2" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter II"></button>
+            <button type="button" data-goto="3" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter III"></button>
+            <button type="button" data-goto="4" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Chapter IV"></button>
+            <button type="button" data-goto="5" class="dot w-2 h-2 rounded-full bg-amber-100/35 hover:bg-amber-200/70 transition-all" title="Birthday Poem"></button>
+        </div>
+
+        <div class="flex items-center justify-center gap-4 w-full px-4">
+            <button type="button" id="prev-btn" disabled class="px-4 py-2 rounded-full bg-slate-900/90 border border-amber-400/30 text-amber-200 text-xs sm:text-sm font-medium disabled:opacity-30 disabled:pointer-events-none hover:border-amber-300 transition">
+                ← Previous
+            </button>
+
+            <span id="page-indicator" class="text-xs text-amber-100/75 tracking-wider uppercase min-w-[95px] text-center">
+                Cover
+            </span>
+
+            <button type="button" id="next-btn" class="px-5 py-2 rounded-full bg-amber-400/95 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition">
+                Open Book →
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /* 1. AMBIENT STARS & PETALS */
+        (function () {
+            try {
+                const canvas = document.getElementById('ambient-canvas');
+                const ctx = canvas.getContext('2d');
+                let width = 0, height = 0, lastWidth = 0;
+                let stars = [], petals = [];
+
+                function resize(force) {
+                    const newW = window.innerWidth;
+                    const newH = window.innerHeight;
+                    if (!force && newW === lastWidth && Math.abs(newH - height) < 120) return;
+                    lastWidth = newW;
+                    width = canvas.width = newW;
+                    height = canvas.height = newH;
+
+                    const isMobile = width < 640;
+                    stars = [];
+                    const starCount = isMobile ? 42 : 85;
+                    for (let i = 0; i < starCount; i++) {
+                        stars.push({
+                            x: Math.random() * width,
+                            y: Math.random() * height,
+                            r: Math.random() * 1.5 + 0.4,
+                            alpha: Math.random(),
+                            speed: Math.random() * 0.014 + 0.005,
+                            gold: Math.random() > 0.35
+                        });
+                    }
+
+                    petals = [];
+                    const petalCount = isMobile ? 10 : 18;
+                    for (let i = 0; i < petalCount; i++) {
+                        petals.push({
+                            x: Math.random() * width,
+                            y: Math.random() * height,
+                            size: Math.random() * 5.5 + 4,
+                            speedY: Math.random() * 0.4 + 0.2,
+                            speedX: Math.random() * 0.35 - 0.175,
+                            angle: Math.random() * Math.PI * 2,
+                            spin: (Math.random() - 0.5) * 0.018,
+                            opacity: Math.random() * 0.32 + 0.15,
+                            isGoldBokeh: Math.random() > 0.55
+                        });
+                    }
+                }
+
+                function draw() {
+                    ctx.clearRect(0, 0, width, height);
+                    for (let i = 0; i < stars.length; i++) {
+                        const s = stars[i];
+                        s.alpha += s.speed;
+                        if (s.alpha > 1 || s.alpha < 0.15) s.speed = -s.speed;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fillStyle = s.gold
+                            ? `rgba(248, 226, 156, ${s.alpha})`
+                            : `rgba(255, 255, 255, ${s.alpha * 0.85})`;
+                        ctx.fill();
+                    }
+                    for (let i = 0; i < petals.length; i++) {
+                        const p = petals[i];
+                        p.y += p.speedY;
+                        p.x += p.speedX + Math.sin(p.angle) * 0.25;
+                        p.angle += p.spin;
+                        if (p.y > height + 15) {
+                            p.y = -15;
+                            p.x = Math.random() * width;
+                        }
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.angle);
+                        if (p.isGoldBokeh) {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity * 0.65})`;
+                            ctx.fill();
+                        } else {
+                            ctx.beginPath();
+                            ctx.moveTo(0, -p.size);
+                            ctx.bezierCurveTo(p.size, -p.size * 0.5, p.size * 0.8, p.size, 0, p.size);
+                            ctx.bezierCurveTo(-p.size * 0.8, p.size, -p.size, -p.size * 0.5, 0, -p.size);
+                            ctx.fillStyle = `rgba(232, 121, 146, ${p.opacity})`;
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+                    requestAnimationFrame(draw);
+                }
+
+                window.addEventListener('resize', () => resize(false), { passive: true });
+                window.addEventListener('orientationchange', () => setTimeout(() => resize(true), 200));
+                resize(true);
+                requestAnimationFrame(draw);
+            } catch (e) {}
+        })();
+
+        /* 2. CELEBRATION HEARTS & SPARKLES */
+        const celebration = (function () {
+            const canvas = document.getElementById('celebration-canvas');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            let particles = [];
+            let animating = false;
+
+            function drawHeart(ctx, x, y, size, color, alpha) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                const top = size * 0.3;
+                ctx.moveTo(0, top);
+                ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, top);
+                ctx.bezierCurveTo(-size / 2, (size + top) / 2, 0, (size + top) / 1.3, 0, size);
+                ctx.bezierCurveTo(0, (size + top) / 1.3, size / 2, (size + top) / 2, size / 2, top);
+                ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, top);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.07;
+                    p.vx *= 0.99;
+                    p.alpha -= p.decay;
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    if (p.isHeart) {
+                        drawHeart(ctx, p.x, p.y, p.size, p.color, p.alpha);
+                    } else {
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+                if (particles.length > 0) {
+                    requestAnimationFrame(loop);
+                } else {
+                    animating = false;
+                }
+            }
+
+            function burst() {
+                if (!ctx) return;
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const colors = ['#ffd700', '#fcf6ba', '#ff758f', '#ffb3c1', '#f3e5ab'];
+                const cx = window.innerWidth / 2;
+                const cy = window.innerHeight * 0.55;
+                const count = window.innerWidth < 640 ? 45 : 65;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = Math.random() * 6 + 2;
+                    particles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * velocity,
+                        vy: Math.sin(angle) * velocity - 2.5,
+                        size: Math.random() * 10 + 6,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        alpha: 1,
+                        decay: Math.random() * 0.012 + 0.007,
+                        isHeart: Math.random() > 0.38
+                    });
+                }
+                if (!animating) {
+                    animating = true;
+                    loop();
+                }
+            }
+
+            return { burst };
+        })();
+
+        /* 3. iOS-SAFE WEB AUDIO MELODY */
+        const soundEngine = (function () {
+            let audioCtx = null;
+            let isPlaying = false;
+            let melodyTimer = null;
+            let noteIndex = 0;
+
+            const melodyNotes = [
+                349.23, 440.00, 523.25, 659.25,
+                587.33, 523.25, 440.00, 392.00,
+                329.63, 392.00, 493.88, 587.33,
+                523.25, 440.00, 349.23, 440.00
+            ];
+
+            function unlockAudio() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            }
+
+            function playSoftNote(freq) {
+                try {
+                    if (!audioCtx || !isPlaying) return;
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 2.2);
+                } catch (e) {}
+            }
+
+            function toggle() {
+                const label = document.getElementById('music-label');
+                const icon = document.getElementById('music-icon');
+
+                if (!isPlaying) {
+                    const ctx = unlockAudio();
+                    if (!ctx) return;
+                    isPlaying = true;
+                    label.textContent = 'Pause Melody';
+                    icon.textContent = '🎶';
+
+                    const startNotes = () => {
+                        if (!isPlaying) return;
+                        playSoftNote(melodyNotes[noteIndex % melodyNotes.length]);
+                        noteIndex++;
+                        melodyTimer = setInterval(() => {
+                            playSoftNote(melodyNotes[noteIndex % melodyNotes.length]);
+                            noteIndex++;
+                        }, 950);
+                    };
+
+                    if (ctx.state === 'suspended') {
+                        ctx.resume().then(startNotes).catch(startNotes);
+                    } else {
+                        startNotes();
+                    }
+                } else {
+                    isPlaying = false;
+                    clearInterval(melodyTimer);
+                    label.textContent = 'Play Soft Melody';
+                    icon.textContent = '🎵';
+                }
+            }
+
+            return { toggle };
+        })();
+
+        /* 4. STORYBOOK NAVIGATION & SCROLL-SAFE SWIPE */
+        (function () {
+            const sheets = Array.from(document.querySelectorAll('.sheet'));
+            const totalSheets = sheets.length;
+            let currentPage = 0;
+
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const openBookBtn = document.getElementById('open-book-btn');
+            const replayBtn = document.getElementById('replay-book-btn');
+            const celebrateBtn = document.getElementById('celebrate-again-btn');
+            const pageIndicator = document.getElementById('page-indicator');
+            const dots = Array.from(document.querySelectorAll('.dot'));
+            const musicToggle = document.getElementById('music-toggle');
+
+            const chapterLabels = [
+                'Cover',
+                'Chapter I',
+                'Chapter II',
+                'Chapter III',
+                'Chapter IV',
+                'Birthday Wish'
+            ];
+
+            function updateBookState() {
+                sheets.forEach((sheet, idx) => {
+                    sheet.classList.remove('active-page', 'flipped');
+                    if (idx < currentPage) {
+                        sheet.classList.add('flipped');
+                    } else if (idx === currentPage) {
+                        sheet.classList.add('active-page');
+                        const scrollBox = sheet.querySelector('.parchment-frame, .gold-frame');
+                        if (scrollBox) scrollBox.scrollTop = 0;
+                    }
+                });
+
+                prevBtn.disabled = currentPage === 0;
+                if (currentPage === totalSheets - 1) {
+                    nextBtn.textContent = '↺ Replay';
+                } else if (currentPage === 0) {
+                    nextBtn.textContent = 'Open Book →';
+                } else {
+                    nextBtn.textContent = 'Next Page →';
+                }
+
+                pageIndicator.textContent = chapterLabels[currentPage] || '';
+
+                dots.forEach((dot, idx) => {
+                    if (idx === currentPage) {
+                        dot.classList.remove('bg-amber-100/35', 'w-2', 'h-2');
+                        dot.classList.add('bg-amber-300', 'w-2.5', 'h-2.5', 'scale-125');
+                    } else {
+                        dot.classList.remove('bg-amber-300', 'w-2.5', 'h-2.5', 'scale-125');
+                        dot.classList.add('bg-amber-100/35', 'w-2', 'h-2');
+                    }
+                });
+
+                if (currentPage === totalSheets - 1) {
+                    setTimeout(() => celebration.burst(), 400);
+                }
+            }
+
+            function goToPage(targetPage) {
+                const clamped = Math.max(0, Math.min(totalSheets - 1, targetPage));
+                if (clamped !== currentPage) {
+                    currentPage = clamped;
+                    updateBookState();
+                }
+            }
+
+            function nextPage() {
+                goToPage(currentPage < totalSheets - 1 ? currentPage + 1 : 0);
+            }
+
+            function prevPage() {
+                if (currentPage > 0) goToPage(currentPage - 1);
+            }
+
+            nextBtn.addEventListener('click', nextPage);
+            prevBtn.addEventListener('click', prevPage);
+            openBookBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                goToPage(1);
+            });
+            replayBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                goToPage(0);
+            });
+            celebrateBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                celebration.burst();
+            });
+            musicToggle.addEventListener('click', () => soundEngine.toggle());
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', () => {
+                    goToPage(parseInt(dot.getAttribute('data-goto'), 10));
+                });
+            });
+
+            // Horizontal Swipe Only (never blocks vertical scrolling)
+            let touchStartX = 0;
+            let touchStartY = 0;
+            const bookStage = document.getElementById('book-stage');
+
+            bookStage.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].clientX;
+                touchStartY = e.changedTouches[0].clientY;
+            }, { passive: true });
+
+            bookStage.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                    if (dx < 0) nextPage();
+                    else prevPage();
+                }
+            }, { passive: true });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') nextPage();
+                if (e.key === 'ArrowLeft') prevPage();
+            });
+
+            updateBookState();
+        })();
+    </script>
+</body>
+</html>
